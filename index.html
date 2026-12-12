@@ -34,19 +34,20 @@ section{padding:56px 0}
 .hero .grade{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
 .hero .chamada{font-size:1.15rem;color:var(--creme)}
 .hero .preco{font-weight:700;color:var(--dourado)}
-.capa{position:relative;border-radius:var(--raio);overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);max-width:420px;margin:0 auto;width:100%}
+.capa{position:relative;border-radius:var(--raio);overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);max-width:420px;margin:0 auto;width:100%;container-type:inline-size}
 .capa img{display:block;width:100%}
 .capa .texto{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:7% 8% 0}
-.capa .titulo{font-family:var(--fonte-titulo);color:var(--branco);font-size:clamp(1.3rem,4.6vw,2rem);font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-.capa .sub{color:var(--dourado);font-weight:700;font-size:clamp(.95rem,3vw,1.2rem)}
-.capa .nome{font-family:var(--fonte-titulo);color:var(--dourado);font-weight:700;font-size:clamp(2rem,8vw,3.4rem);line-height:1.05;margin:.12em 0;text-shadow:0 2px 12px rgba(0,0,0,.55);overflow-wrap:anywhere}
-.capa .rodape{color:var(--branco);font-size:clamp(.8rem,2.6vw,1rem);font-weight:600}
-.hero-visual{display:flex;flex-direction:column;align-items:center;gap:26px}
-.loop-card{width:100%;max-width:400px;border-radius:var(--raio);overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);background:var(--noite-2)}
+.capa .titulo{font-family:var(--fonte-titulo);color:var(--branco);font-size:7.6cqi;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.capa .sub{color:var(--dourado);font-weight:700;font-size:4.6cqi}
+.capa .nome{font-family:var(--fonte-titulo);color:var(--dourado);font-weight:700;font-size:13cqi;line-height:1.05;margin:.12em 0;text-shadow:0 2px 12px rgba(0,0,0,.55);overflow-wrap:anywhere}
+.capa .rodape{color:var(--branco);font-size:4.1cqi;font-weight:600}
+.hero-visual{display:flex;flex-direction:column;align-items:center}
+.loop-card{width:100%;max-width:320px;margin:0 auto;border-radius:var(--raio);overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.35);background:var(--noite-2)}
 .loop-card video,.loop-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .loop-card .loop-fallback{display:none}
-.previa-rotulo{text-align:center;font-weight:700;color:var(--dourado);margin:0 0 10px}
-.hero .capa{max-width:300px}
+.previa-rotulo{text-align:center;font-weight:700;color:var(--dourado);margin:0 0 12px}
+.hero .capa{max-width:380px}
+.dentro-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:40px;align-items:center;margin-bottom:36px}
 .nome-form{margin:22px 0 8px}
 .nome-form label{display:block;font-weight:700;margin-bottom:8px}
 .nome-form input{width:100%;max-width:420px;font-size:1.15rem;padding:14px 16px;border-radius:10px;border:2px solid var(--dourado);font-family:var(--fonte-corpo)}
@@ -82,11 +83,17 @@ footer{background:var(--noite-2);color:var(--creme);padding:36px 0;font-size:.95
 footer a{color:var(--dourado)}
 .placeholder{font-size:.85rem;color:var(--vermelho);font-weight:700}
 @media (max-width:820px){
-  .hero .grade,.planos,.duas{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:36px 0 48px}
+  .hero .grade,.planos,.duas,.dentro-topo{grid-template-columns:minmax(0,1fr)}
+  .hero .grade{gap:32px}
+  .hero .capa{max-width:min(340px,100%)}
+  .nome-form input{max-width:none}
   .passos{grid-template-columns:minmax(0,1fr)}
   .paginas{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lista-historias{columns:1}
   section{padding:42px 0}
+  .plano{padding:24px}
+  .garantia{padding:28px 20px}
 }
 @media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}.loop-card video{display:none}.loop-card .loop-fallback{display:block}}
 </style>
@@ -107,25 +114,14 @@ footer a{color:var(--dourado)}
       <p><a class="btn" href="#planos">Quero o livrinho</a></p>
     </div>
     <div class="hero-visual">
-      <div class="loop-card">
-        <video id="loop-capas" autoplay muted loop playsinline preload="metadata"
-               poster="assets/loop-capas-poster.jpg"
-               aria-label="Vídeo curto em repetição: capas do livrinho com os nomes Laura, Miguel e Alice, páginas de abertura e de colorir e o certificado do plano Completo">
-          <source src="assets/loop-capas.mp4" type="video/mp4">
-        </video>
-        <img class="loop-fallback" src="assets/loop-capas-poster.jpg"
-             alt="Capa do livrinho Histórias de Natal com o meu nome, com o nome Laura, sobre a ilustração da manjedoura">
-      </div>
-      <div>
-        <p class="previa-rotulo">Prévia com o nome que você digitar</p>
-        <div class="capa" aria-label="Prévia da capa personalizada">
-          <img src="assets/capa-arte.jpg" alt="Ilustração da manjedoura: Maria, José e o menino Jesus sob a estrela de Belém">
-          <div class="texto">
-            <div class="titulo">Histórias de Natal</div>
-            <div class="sub">com o meu nome</div>
-            <div class="nome" id="nome-capa">Laura</div>
-            <div class="rodape">15 histórias da Bíblia para colorir</div>
-          </div>
+      <p class="previa-rotulo">Prévia com o nome que você digitar</p>
+      <div class="capa" aria-label="Prévia da capa personalizada">
+        <img src="assets/capa-arte.jpg" alt="Ilustração da manjedoura: Maria, José e o menino Jesus sob a estrela de Belém">
+        <div class="texto">
+          <div class="titulo">Histórias de Natal</div>
+          <div class="sub">com o meu nome</div>
+          <div class="nome" id="nome-capa">Laura</div>
+          <div class="rodape">15 histórias da Bíblia para colorir</div>
         </div>
       </div>
     </div>
@@ -145,8 +141,22 @@ footer a{color:var(--dourado)}
 
 <section>
   <div class="wrap">
-    <h2>Por dentro, de verdade</h2>
-    <p>Estas são páginas reais da história “Jesus nasceu na manjedoura”, montadas com o nome Laura. Cada história tem abertura com o nome, texto curto para ler junto, desenho grande para colorir e uma atividade com versículo e referência bíblica.</p>
+    <div class="dentro-topo">
+      <div>
+        <h2>Por dentro, de verdade</h2>
+        <p>Estas são páginas reais da história “Jesus nasceu na manjedoura”, montadas com o nome Laura. Cada história tem abertura com o nome, texto curto para ler junto, desenho grande para colorir e uma atividade com versículo e referência bíblica.</p>
+        <p>Veja no vídeo as capas com nomes diferentes ganhando cor. Desenhos para colorir; cores só para mostrar.</p>
+      </div>
+      <div class="loop-card">
+        <video id="loop-capas" autoplay muted loop playsinline preload="metadata"
+               poster="assets/loop-capas-poster.jpg"
+               aria-label="Vídeo curto em repetição: capas do livrinho com os nomes Laura, Miguel e Alice, páginas de abertura e de colorir e o certificado do plano Completo">
+          <source src="assets/loop-capas.mp4" type="video/mp4">
+        </video>
+        <img class="loop-fallback" src="assets/loop-capas-poster.jpg"
+             alt="Capa do livrinho Histórias de Natal com o meu nome, com o nome Laura, sobre a ilustração da manjedoura">
+      </div>
+    </div>
     <div class="paginas">
       <figure><img src="assets/pg32-032.jpg" alt="Página de abertura da história com o nome da criança"><figcaption>Abertura com o nome</figcaption></figure>
       <figure><img src="assets/pg33-033.jpg" alt="Página de texto curto da história"><figcaption>Texto para ler junto</figcaption></figure>
