@@ -40,6 +40,9 @@
   <section class="panel">
     <h2>Monte o livrinho</h2>
     <p>Errou o nome? É só gerar de novo.</p>
+    <label for="codigo">Código de acesso (vem no e-mail da compra)</label>
+    <input id="codigo" placeholder="Ex.: ESS-XXXX-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase">
+    <div class="note" id="lock-note">Digite o código recebido após a compra para liberar o download do seu plano.</div>
     <label>Plano</label>
     <div class="plans">
       <button class="on" data-plan="essencial">Essencial<br>15 histórias</button>
@@ -49,9 +52,11 @@
     <input id="nome1" value="Laura" maxlength="24" autocomplete="off">
     <div class="check">
       <input type="checkbox" id="irmao">
-      <label for="irmao" style="margin:0;font-weight:400">Livrinho do irmão/da irmã (+R$ 7,90) — gera um segundo PDF com outro nome</label>
+      <label for="irmao" style="margin:0;font-weight:400">Livrinho do irmão/da irmã — para quem comprou o adicional de R$ 7,90; gera um segundo PDF com outro nome</label>
     </div>
     <div id="box-irmao" class="hidden">
+      <label for="codigo-irmao">Código do irmão/da irmã (arquivo de entrega do bump)</label>
+      <input id="codigo-irmao" placeholder="Ex.: IRM-XXXX-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase">
       <label for="nome2">Nome do irmão / da irmã</label>
       <input id="nome2" value="Pedro" maxlength="24" autocomplete="off">
     </div>
@@ -319,10 +324,13 @@ async function preview(){
     :'Completo: 20 histórias + 50 desenhos extras, cartões, enfeites e certificado ('+pages.length+' páginas).')
     +($('irmao').checked?' Com o bump, baixa também o livrinho do irmão/da irmã.':'');
 }
-document.querySelectorAll('.plans button').forEach(b=>b.onclick=()=>{plan=b.dataset.plan;document.querySelectorAll('.plans button').forEach(x=>x.classList.toggle('on',x===b));preview()});
+document.querySelectorAll('.plans button').forEach(b=>b.disabled=true);
 $('irmao').onchange=()=>{$('box-irmao').classList.toggle('hidden',!$('irmao').checked);preview()};
 let t;$('nome1').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(preview,350)});
 $('baixar').onclick=async()=>{
+  if(!unlockedPlan){$('status').textContent='Digite o código de acesso recebido após a compra para baixar o livrinho.';$('codigo').focus();return}
+  if($('irmao').checked&&!irmaoUnlocked){$('status').textContent='Para o livrinho do irmão/da irmã, digite o código do adicional que veio no arquivo de entrega.';$('codigo-irmao').focus();return}
+  plan=unlockedPlan;
   const btn=$('baixar');btn.disabled=true;btn.textContent='Montando o PDF…';
   try{
     const nome=clean($('nome1').value)||'Criança';
@@ -332,7 +340,31 @@ $('baixar').onclick=async()=>{
   }catch(e){$('status').textContent='Algo falhou ao montar o PDF. Confira a conexão e tente de novo.'}
   btn.disabled=false;btn.textContent='Baixar o livrinho em PDF';
 };
-preview();
+// Trava por código de acesso: no código-fonte ficam só os hashes SHA-256.
+// Limite conhecido: gerador client-side — a trava barra o uso comum sem compra,
+// mas não é DRM; quem inspecionar os assets públicos pode contornar.
+const CODE_HASHES={essencial:'23c5242ba4ca5d0bc983bea703730aac41517bbedb4e57cc27aee7e73cc6c984',completo:'5e2557ee2a51a87be6e8f352a4fc9f8816d6710179af6304b7f088f6e6453846',irmao:'423f29e90004684318e4039a6810a4f9306ad511a8bed2864451ec6faa0e70d2'};
+let unlockedPlan=null,irmaoUnlocked=false;
+async function sha256(txt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function checkCodes(){
+  const code=$('codigo').value.trim().toUpperCase();
+  const h=code?await sha256(code):'';
+  unlockedPlan=h===CODE_HASHES.essencial?'essencial':h===CODE_HASHES.completo?'completo':null;
+  const icode=$('codigo-irmao').value.trim().toUpperCase();
+  irmaoUnlocked=!!icode&&(await sha256(icode))===CODE_HASHES.irmao;
+  if(unlockedPlan){plan=unlockedPlan;document.querySelectorAll('.plans button').forEach(x=>x.classList.toggle('on',x.dataset.plan===plan))}
+  document.querySelectorAll('.plans button').forEach(x=>x.disabled=true);
+  $('lock-note').textContent=unlockedPlan
+    ?'Código aceito: plano '+(unlockedPlan==='essencial'?'Essencial (15 histórias)':'Completo (20 histórias + bônus)')+' liberado para download.'
+    :'Digite o código recebido após a compra para liberar o download do seu plano.';
+  preview();
+}
+$('codigo').addEventListener('input',checkCodes);
+$('codigo-irmao').addEventListener('input',checkCodes);
+// Código pode vir no link de entrega: /gerador/#c=CODIGO
+const frag=new URLSearchParams(location.hash.slice(1));
+if(frag.get('c'))$('codigo').value=frag.get('c').toUpperCase();
+checkCodes();
 </script>
 </body>
 </html>
