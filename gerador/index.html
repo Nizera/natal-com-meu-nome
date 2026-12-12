@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histórias de Natal com o meu nome — Gerador</title>
+<style>
+  :root{--navy:#12204a;--gold:#d9a441;--red:#b23a3a;--cream:#fff8ec;--ink:#2d2a3c;--muted:#78716c;--line:#e7ddd0}
+  *{box-sizing:border-box} body{margin:0;font-family:Georgia,serif;background:#f3ead9;color:var(--ink)}
+  header{padding:22px 28px 6px;max-width:1180px;margin:auto}
+  .tag{display:inline-block;background:var(--red);color:#fff;font:700 11px Arial;letter-spacing:.14em;padding:7px 10px;border-radius:999px;text-transform:uppercase}
+  h1{font-size:clamp(28px,4vw,44px);margin:12px 0 6px;color:var(--navy)}
+  header p{font:16px/1.55 Arial;color:#57534e;max-width:760px;margin:0}
+  main{max-width:1180px;margin:auto;padding:22px 28px 40px;display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:start}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 32px rgba(60,40,10,.10);position:sticky;top:18px}
+  .panel h2{margin:0 0 4px;font-size:21px;color:var(--navy)} .panel p{font:14px/1.5 Arial;color:var(--muted)}
+  label{display:block;font:700 13px Arial;margin:16px 0 6px}
+  input{width:100%;padding:12px 13px;border:1.5px solid #d6c9b4;border-radius:12px;font:16px Arial;background:#fffdf7}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+  .plans button{padding:10px 4px;border-radius:11px;border:1.5px solid #d6c9b4;background:#fff;font:700 13px Arial;cursor:pointer}
+  .plans button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .check{display:flex;gap:10px;align-items:flex-start;font:14px/1.45 Arial;margin-top:16px}
+  .check input{width:auto;margin-top:3px}
+  .cta{width:100%;margin-top:20px;padding:15px;border:0;border-radius:13px;background:var(--red);color:#fff;font:700 16px Arial;cursor:pointer}
+  .cta:disabled{opacity:.55;cursor:wait}
+  .note{font:12.5px/1.55 Arial;color:var(--muted);background:var(--cream);border-radius:12px;padding:11px 12px;margin-top:14px}
+  .hidden{display:none!important}
+  .preview{display:grid;gap:24px;justify-items:center}
+  .preview img{width:min(560px,100%);border-radius:8px;box-shadow:0 16px 40px rgba(60,40,10,.16);background:#fff}
+  @media(max-width:860px){main{grid-template-columns:1fr}.panel{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">Gerador oficial</span>
+  <h1>Histórias de Natal com o meu nome</h1>
+  <p>Digite o nome da criança, confira a capa e baixe o livrinho completo em PDF, pronto para imprimir. O arquivo é montado no seu aparelho — o nome não é enviado nem guardado em servidor.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>Monte o livrinho</h2>
+    <p>Errou o nome? É só gerar de novo.</p>
+    <label>Plano</label>
+    <div class="plans">
+      <button class="on" data-plan="essencial">Essencial<br>15 histórias</button>
+      <button data-plan="completo">Completo<br>20 histórias + bônus</button>
+    </div>
+    <label for="nome1">Nome da criança</label>
+    <input id="nome1" value="Laura" maxlength="24" autocomplete="off">
+    <div class="check">
+      <input type="checkbox" id="irmao">
+      <label for="irmao" style="margin:0;font-weight:400">Livrinho do irmão/da irmã (+R$ 7,90) — gera um segundo PDF com outro nome</label>
+    </div>
+    <div id="box-irmao" class="hidden">
+      <label for="nome2">Nome do irmão / da irmã</label>
+      <input id="nome2" value="Pedro" maxlength="24" autocomplete="off">
+    </div>
+    <button class="cta" id="baixar">Baixar o livrinho em PDF</button>
+    <div class="note" id="status">Essencial: 15 histórias personalizadas com capa, dedicatória, atividades e página da família.</div>
+  </section>
+  <section class="preview">
+    <img id="prev-capa" alt="Prévia da capa personalizada">
+    <img id="prev-colorir" alt="Prévia de página para colorir">
+  </section>
+</main>
+<script src="dados.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+const W=1240,H=1754,NAVY='#12204a',GOLD='#f5c55a',CREAM='#fff8ec',INK='#2d2a3c',RED='#b23a3a',GRAY='#8c8796';
+const $=id=>document.getElementById(id);
+let plan='essencial';
+const imgCache={};
+function loadImg(src){return new Promise((res,rej)=>{if(imgCache[src])return res(imgCache[src]);const i=new Image();i.onload=()=>{imgCache[src]=i;res(i)};i.onerror=rej;i.src=src})}
+function clean(s){return (s||'').trim().replace(/\s+/g,' ').slice(0,24)}
+function cv(){const c=document.createElement('canvas');c.width=W;c.height=H;return [c,c.getContext('2d')]}
+function wrap(ctx,text,maxw){const out=[];for(const para of text.split('\n')){let cur='';for(const w of para.split(' ')){const t=(cur+' '+w).trim();if(ctx.measureText(t).width<=maxw)cur=t;else{out.push(cur);cur=w}}out.push(cur)}return out}
+function center(ctx,y,text,font,fill,maxw=1040,lh=1.3){ctx.font=font;ctx.fillStyle=fill;ctx.textAlign='center';const size=parseInt(font.match(/(\d+)px/)[1]);for(const line of wrap(ctx,text,maxw)){ctx.fillText(line,W/2,y+size*0.8);y+=size*lh}return y}
+function left(ctx,x,y,text,font,fill,maxw=980,lh=1.5){ctx.font=font;ctx.fillStyle=fill;ctx.textAlign='left';const size=parseInt(font.match(/(\d+)px/)[1]);for(const line of wrap(ctx,text,maxw)){ctx.fillText(line,x,y+size*0.8);y+=size*lh}return y}
+function fitFont(ctx,name,family,start,maxw=1000){let s=start;while(s>40){ctx.font=`bold ${s}px ${family}`;if(ctx.measureText(name).width<=maxw)break;s-=6}return `bold ${s}px ${family}`}
+function pageno(ctx,n){center(ctx,H-105,String(n),'34px Arial',GRAY)}
+function pasteFit(ctx,img,x,y,bw,bh){const s=Math.min(bw/img.width,bh/img.height);const w=img.width*s,h=img.height*s;ctx.drawImage(img,x+(bw-w)/2,y+(bh-h)/2,w,h)}
+const SANS='Arial',SERIF='Georgia';
+function pasteFitR(ctx,img,x,y,bw,bh){const s=Math.min(bw/img.width,bh/img.height);const w=img.width*s,h=img.height*s;const px=x+(bw-w)/2,py=y+(bh-h)/2;ctx.drawImage(img,px,py,w,h);return[px,py,w,h]}
+function starPts(cx,cy,ro,ri){const pts=[];for(let i=0;i<10;i++){const r=i%2?ri:ro,a=-Math.PI/2+i*Math.PI/5;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return pts}
+function drawStar(ctx,cx,cy,r,fill,outline,width=5){ctx.beginPath();starPts(cx,cy,r,r*0.45).forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=outline;ctx.lineWidth=width;ctx.stroke()}
+function drawMaze(ctx,x,y,bw,bh){
+  const cols=8,rows=6,cw=bw/cols,ch=bh/rows;
+  let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const visited=Array.from({length:rows},()=>Array(cols).fill(false));const walls={};
+  const stack=[[0,0]];visited[0][0]=true;
+  while(stack.length){const[c,r]=stack[stack.length-1];
+    const nxt=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dc,dr])=>c+dc>=0&&c+dc<cols&&r+dr>=0&&r+dr<rows&&!visited[r+dr][c+dc]);
+    if(!nxt.length){stack.pop();continue}
+    const[dc,dr]=nxt[Math.floor(rnd()*nxt.length)];const nc=c+dc,nr=r+dr;
+    if(dc===1)walls[c+','+r+',E']=false;else if(dc===-1)walls[nc+','+nr+',E']=false;
+    else if(dr===1)walls[c+','+r+',S']=false;else walls[nc+','+nr+',S']=false;
+    visited[nr][nc]=true;stack.push([nc,nr])}
+  ctx.strokeStyle=INK;ctx.lineWidth=7;ctx.strokeRect(x,y,bw,bh);ctx.beginPath();
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    if(c<cols-1&&walls[c+','+r+',E']!==false){ctx.moveTo(x+(c+1)*cw,y+r*ch);ctx.lineTo(x+(c+1)*cw,y+(r+1)*ch)}
+    if(r<rows-1&&walls[c+','+r+',S']!==false){ctx.moveTo(x+c*cw,y+(r+1)*ch);ctx.lineTo(x+(c+1)*cw,y+(r+1)*ch)}}
+  ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();
+  ctx.moveTo(x+8,y);ctx.lineTo(x+cw-8,y);ctx.moveTo(x+bw-cw+8,y+bh);ctx.lineTo(x+bw-8,y+bh);ctx.stroke();
+  ctx.fillStyle=RED;ctx.font=`bold 42px ${SANS}`;ctx.textAlign='center';
+  ctx.fillText('Nazaré',x+cw/2,y-16);ctx.fillText('Belém',x+bw-cw/2,y+bh+52);
+  drawStar(ctx,x+cw/2,y+ch/2,34,GOLD,RED,4);
+}
+function drawDotStar(ctx,x,y,bw,bh){
+  const cx=x+bw/2,cy=y+bh/2,r=Math.min(bw,bh)/2-90;
+  starPts(cx,cy,r,r*0.45).forEach(([px,py],i)=>{
+    ctx.beginPath();ctx.arc(px,py,13,0,7);ctx.fillStyle=RED;ctx.fill();
+    ctx.fillStyle=NAVY;ctx.font=`bold 46px ${SANS}`;ctx.textAlign='center';
+    ctx.fillText(String(i+1),px+(px>=cx?44:-44),py+16)});
+}
+function drawPath(ctx,x,y,bw,bh){
+  ctx.fillStyle=RED;ctx.font=`bold 44px ${SANS}`;ctx.textAlign='center';
+  ctx.fillText('Belém',x+90,y+36);ctx.fillText('Egito',x+bw-90,y+bh-14);
+  const pts=[];for(let i=0;i<=40;i++){const t=i/40;pts.push([x+90+t*(bw-180),y+70+t*(bh-150)+Math.sin(t*Math.PI*3)*150])}
+  ctx.strokeStyle=GRAY;ctx.lineWidth=6;ctx.beginPath();
+  for(let i=0;i<40;i+=2){ctx.moveTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[i+1][0],pts[i+1][1])}ctx.stroke();
+  for(let i=2;i<40;i+=5)drawStar(ctx,pts[i][0],pts[i][1]-64,30,null,NAVY,5);
+  for(const[cx,cy]of[[x+bw*0.42,y+bh*0.30],[x+bw*0.58,y+bh*0.62],[x+bw*0.36,y+bh*0.82]]){
+    ctx.strokeStyle=INK;ctx.lineWidth=6;
+    for(const[dx,dy,r]of[[-70,10,52],[0,-22,66],[74,12,50]]){ctx.beginPath();ctx.ellipse(cx+dx,cy+dy,r,r*0.62,0,0,7);ctx.stroke()}
+    ctx.beginPath();ctx.moveTo(cx-118,cy+42);ctx.lineTo(cx+122,cy+42);ctx.stroke()}
+}
+function fraseBox(ctx,h){
+  const y=1410;ctx.fillStyle=CREAM;ctx.strokeStyle=GOLD;ctx.lineWidth=4;
+  ctx.beginPath();ctx.roundRect(110,y,W-220,210,28);ctx.fill();ctx.stroke();
+  const yy=center(ctx,y+20,'“'+h.frase_final+'”',`bold 44px ${SERIF}`,RED,960);
+  center(ctx,yy+2,h.versiculo.referencia,`bold 36px ${SANS}`,NAVY);
+}
+
+async function buildPages(nome,plano){
+  const sel=HISTORIAS.filter(h=>plano==='completo'||h.plano==='essencial');
+  const pages=[];let n=0;
+  const artH=num=>loadImg('assets/historia-'+String(num).padStart(2,'0')+'.jpg');
+  // capa
+  {const [c,x]=cv();const capa=await loadImg('assets/capa.jpg');
+   const s=Math.max(W/capa.width,H/capa.height);x.drawImage(capa,(W-capa.width*s)/2,0,capa.width*s,capa.height*s);
+   let y=center(x,90,'Histórias de Natal',`bold 96px ${SERIF}`,'#fff');
+   y=center(x,y+6,'com o meu nome',`bold 64px ${SANS}`,GOLD);
+   y=center(x,y+26,nome,fitFont(x,nome,SERIF,150),GOLD);
+   center(x,y+18,sel.length+' histórias da Bíblia para colorir',`bold 44px ${SANS}`,'#fff');
+   pages.push(c);n++}
+  // dedicatória
+  {const [c,x]=cv();x.fillStyle=CREAM;x.fillRect(0,0,W,H);
+   x.strokeStyle=GOLD;x.lineWidth=8;x.beginPath();x.roundRect(60,60,W-120,H-120,40);x.stroke();
+   x.fillStyle=GOLD;x.font=`bold 64px ${SANS}`;x.textAlign='center';
+   for(const [px,py] of [[150,170],[W-150,170],[150,H-130],[W-150,H-130]])x.fillText('★',px,py);
+   let y=center(x,250,'Para você,',`58px ${SANS}`,INK);
+   y=center(x,y+14,nome,fitFont(x,nome,SERIF,150),RED);
+   y=center(x,y+80,'Que cada história deste livrinho mostre o quanto Deus ama você e como o Natal é especial.',`52px ${SANS}`,INK,880,1.4);
+   x.globalCompositeOperation='multiply';pasteFit(x,await artH(8),340,y+30,560,400);x.globalCompositeOperation='source-over';
+   center(x,H-470,'com carinho de',`52px ${SANS}`,INK);
+   x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.moveTo(W/2-300,H-330);x.lineTo(W/2+300,H-330);x.stroke();
+   center(x,H-302,'(escreva aqui quem presenteou)',`36px ${SANS}`,GRAY);
+   pageno(x,++n);pages.push(c)}
+  // sumário
+  {const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+   let y=center(x,100,'Neste livrinho',`bold 76px ${SERIF}`,NAVY)+46;
+   const step=sel.length>15?64:66;
+   for(const h of sel){x.textAlign='left';x.font=`bold 42px ${SANS}`;x.fillStyle=RED;x.fillText(h.numero+'.',170,y+34);x.font=`42px ${SANS}`;x.fillStyle=INK;x.fillText(h.titulo,255,y+34);y+=step}
+   if(sel.length<=15)pasteFit(x,await artH(9),380,y+26,480,360);
+   else for(const cx of [W/2-140,W/2,W/2+140])drawStar(x,cx,y+70,34,GOLD,RED,4);
+   pageno(x,++n);pages.push(c)}
+  for(const h of sel){
+    const art=await artH(h.numero);
+    // abertura
+    {const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+     x.font=`bold 58px ${SERIF}`;const band=wrap(x,h.titulo,1080).length===1?270:345;
+     x.fillStyle=NAVY;x.fillRect(0,0,W,band);
+     center(x,38,'História '+h.numero,`bold 46px ${SANS}`,GOLD);
+     const yy=center(x,105,h.titulo,`bold 58px ${SERIF}`,'#fff',1080,1.15);
+     center(x,yy+8,h.referencia,`38px ${SANS}`,'#dce1f5');
+     const y=center(x,band+55,h.abertura.replaceAll('{nome}',nome),`bold 54px ${SANS}`,RED,960,1.4);
+     pasteFit(x,art,120,y+36,1000,H-120-(y+36));pageno(x,++n);pages.push(c)}
+    // texto
+    {const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+     let y=center(x,95,h.titulo,`bold 62px ${SERIF}`,NAVY,1020,1.15);
+     y=center(x,y+14,h.referencia,`bold 42px ${SANS}`,RED);
+     const txt=h.texto.replaceAll('{nome}',nome);let fs=47;
+     while(fs>38){x.font=`${fs}px ${SANS}`;if(wrap(x,txt,980).length*fs*1.48<=730)break;fs--}
+     y=left(x,130,y+60,txt,`${fs}px ${SANS}`,INK,980,1.48);
+     pasteFit(x,art,170,y+36,900,H-110-(y+36));
+     pageno(x,++n);pages.push(c)}
+    // colorir
+    {const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+     const y=center(x,55,h.pagina_colorir_titulo.replaceAll('{nome}',nome),`bold 54px ${SANS}`,NAVY,1080,1.2);
+     const top=Math.max(y+26,185);
+     pasteFit(x,art,90,top,1060,H-150-top);
+     center(x,H-165,'História '+h.numero+' · '+h.referencia,`38px ${SANS}`,GRAY);
+     n++;pages.push(c)}
+    // atividade
+    {const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);const at=h.atividade,tipo=at.tipo;
+     let y=center(x,60,'Atividade da história '+h.numero,`bold 52px ${SANS}`,NAVY);
+     y=center(x,y+24,at.titulo.replaceAll('{nome}',nome),`bold 56px ${SERIF}`,RED,1000,1.15);
+     y=center(x,y+22,at.instrucao.replaceAll('{nome}',nome),`48px ${SANS}`,INK,960,1.4)+26;
+     const itens=(at.itens||[]).map(it=>String(it).replaceAll('{nome}',nome));
+     const mid=1380;
+     if(tipo==='labirinto')drawMaze(x,170,y+70,900,mid-y-160);
+     else if(tipo==='ligar_pontos')drawDotStar(x,170,y+10,900,mid-y-20);
+     else if(tipo==='caminho')drawPath(x,130,y+30,980,mid-y-60);
+     else if(tipo==='encontrar_diferencas'){
+       const zw=art.width*0.72,zh=art.height*0.72,sx=(art.width-zw)/2,sy=(art.height-zh)/2;
+       const zoomFit=(bx,bw2)=>{const sc=Math.min(bw2/zw,(mid-y-10)/zh),w=zw*sc,h=zh*sc;
+         const px=bx+(bw2-w)/2,py=y+((mid-y-10)-h)/2;x.drawImage(art,sx,sy,zw,zh,px,py,w,h);return[px,py,w,h]};
+       zoomFit(60,550);
+       const[ax,ay,aw,ah]=zoomFit(630,550);
+       drawStar(x,ax+aw-64,ay+62,42,GOLD,RED,5);
+       x.fillStyle=GOLD;x.strokeStyle=INK;x.lineWidth=5;
+       x.fillRect(ax+aw*0.14,ay+ah*0.50,60,76);x.strokeRect(ax+aw*0.14,ay+ah*0.50,60,76);
+       x.strokeStyle=INK;x.lineWidth=8;x.beginPath();x.moveTo(ax+48,ay+ah-6);x.lineTo(ax+48,ay+ah-140);x.stroke();
+       x.lineWidth=7;x.beginPath();
+       for(const ang of[-50,-25,0,25,50]){x.moveTo(ax+48,ay+ah-140);x.lineTo(ax+48+Math.sin(ang*Math.PI/180)*98,ay+ah-140-Math.cos(ang*Math.PI/180)*58)}x.stroke();
+     }
+     else if(tipo==='circular'){
+       itens.forEach((it,i)=>{const cx=130+(i%2)*500,cy=y+Math.floor(i/2)*234;
+         x.strokeStyle=NAVY;x.lineWidth=5;x.beginPath();x.roundRect(cx,cy,460,190,90);x.stroke();
+         x.fillStyle=INK;x.font=`bold 56px ${SANS}`;x.textAlign='center';x.fillText(it,cx+230,cy+112)});
+       const rows=Math.ceil(itens.length/2);const rest=mid-(y+rows*234+20);
+       if(rest>380)pasteFit(x,art,270,y+rows*234+20,700,rest);
+     }
+     else if(tipo==='desenhar'||tipo==='completar_e_desenhar'){
+       if(tipo==='desenhar'&&itens.length>=2){
+         const bh2=(mid-y-90)/2;
+         itens.slice(0,2).forEach((it,i)=>{const yy=y+i*(bh2+90);
+           center(x,yy,it,`bold 46px ${SANS}`,INK,960);
+           x.strokeStyle=GRAY;x.lineWidth=4;x.beginPath();x.roundRect(130,yy+76,W-260,bh2,30);x.stroke();
+           drawStar(x,205,yy+140,28,null,'#cdc8d7',4)});
+       }else{
+         for(const it of itens)y=left(x,170,y,it,`48px ${SANS}`,INK,900,1.4)+16;
+         x.strokeStyle=GRAY;x.lineWidth=4;x.beginPath();x.roundRect(130,y+16,W-260,mid-(y+16),30);x.stroke();
+         for(const[cx,cy]of[[205,y+90],[W-205,y+90],[205,mid-74],[W-205,mid-74]])drawStar(x,cx,cy,30,null,'#cdc8d7',4);
+       }
+     }
+     else{
+       for(const it of itens){
+         if(['completar','completar_letras','ordenar','contar','contar_e_circular'].includes(tipo))
+           y=left(x,190,y,it,`48px ${SANS}`,INK,880,1.35)+16;
+         else{x.strokeStyle=NAVY;x.lineWidth=4;x.beginPath();x.roundRect(170,y+8,44,44,8);x.stroke();
+           y=left(x,252,y,it,`46px ${SANS}`,INK,800,1.32)+14}}
+       if(y<mid-260)pasteFit(x,art,140,y+18,960,mid-y-18);
+     }
+     fraseBox(x,h);
+     pageno(x,++n);pages.push(c)}
+  }
+  // família
+  {const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+   const y=center(x,90,nome+', desenhe sua família no Natal',`bold 54px ${SANS}`,NAVY,1040,1.2);
+   x.strokeStyle=GRAY;x.lineWidth=4;x.beginPath();x.roundRect(100,y+50,W-200,H-220-(y+50),30);x.stroke();
+   center(x,H-195,'Guarde este livrinho com carinho!',`42px ${SANS}`,INK);
+   pageno(x,++n);pages.push(c)}
+  if(plano==='completo'){
+    {const [c,x]=cv();x.fillStyle=NAVY;x.fillRect(0,0,W,H);
+     let y=center(x,260,'Bônus do Completo',`bold 88px ${SERIF}`,'#fff');
+     y=center(x,y+30,'50 desenhos extras · cartões · enfeites · certificado',`bold 44px ${SANS}`,GOLD,1000,1.3);
+     x.fillStyle='#fff';x.beginPath();x.roundRect(220,y+70,W-440,830,36);x.fill();
+     pasteFit(x,await artH(9),260,y+110,720,760);
+     center(x,y+980,'Para colorir, recortar e presentear',`44px ${SANS}`,'#dce1f5');
+     n++;pages.push(c)}
+    for(let i=1;i<=50;i++){const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+      center(x,55,'Desenho extra '+i,`bold 50px ${SANS}`,NAVY);
+      pasteFit(x,await loadImg('assets/extra-'+String(i).padStart(2,'0')+'.jpg'),90,175,1060,1400);
+      pageno(x,++n);pages.push(c)}
+    for(let i=1;i<=8;i+=2){const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+      center(x,48,'Cartões para colorir, recortar e entregar',`bold 48px ${SANS}`,NAVY,1080);
+      center(x,118,'(dobre na linha tracejada e escreva sua mensagem)',`36px ${SANS}`,GRAY);
+      for(let j=0;j<2;j++){const y0=185+j*745;
+        x.strokeStyle=GRAY;x.lineWidth=3;x.beginPath();x.roundRect(95,y0,W-190,705,24);x.stroke();
+        const[ax,ay,aw,ah]=pasteFitR(x,await loadImg('assets/cartao-'+String(i+j).padStart(2,'0')+'.jpg'),125,y0+24,990,545);
+        x.strokeStyle='#cdc8d7';x.lineWidth=3;x.beginPath();
+        for(let li=0;li<5;li++){const ly=ay+ah*0.22+li*ah*0.15;x.moveTo(ax+aw*0.07,ly);x.lineTo(ax+aw*0.40,ly)}x.stroke();
+        center(x,y0+592,'Feliz Natal! Jesus nasceu!',`bold 46px ${SERIF}`,RED)}
+      pageno(x,++n);pages.push(c)}
+    for(let i=1;i<=12;i+=4){const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+      center(x,48,'Enfeites para colorir e recortar',`bold 50px ${SANS}`,NAVY);
+      center(x,118,'(recorte seguindo a linha tracejada)',`36px ${SANS}`,GRAY);
+      for(let j=0;j<4;j++){const x0=70+(j%2)*565,y0=195+Math.floor(j/2)*720;
+        pasteFit(x,await loadImg('assets/enfeite-'+String(i+j).padStart(2,'0')+'.jpg'),x0,y0,535,690)}
+      pageno(x,++n);pages.push(c)}
+    {const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+     center(x,210,'Certificado',`bold 84px ${SERIF}`,NAVY);
+     const[ax,ay,aw,ah]=pasteFitR(x,await loadImg('assets/certificado-arte.jpg'),80,400,1080,800);
+     let cy=ay+ah*0.27;
+     x.fillStyle='#fff';x.beginPath();x.roundRect(W/2-300,cy-18,600,348,30);x.fill();
+     cy=center(x,cy,'Certificamos que',`46px ${SANS}`,INK,560);
+     cy=center(x,cy+4,nome,fitFont(x,nome,SERIF,100,560),RED,560);
+     center(x,cy+10,'conheceu as histórias do nascimento de Jesus!',`40px ${SANS}`,INK,520,1.3);
+     const sy=ay+ah+150;
+     x.strokeStyle=INK;x.lineWidth=4;x.beginPath();
+     x.moveTo(240,sy);x.lineTo(560,sy);x.moveTo(W-560,sy);x.lineTo(W-240,sy);x.stroke();
+     x.fillStyle=GRAY;x.font=`36px ${SANS}`;x.textAlign='center';
+     x.fillText('Data',400,sy+52);x.fillText('Assinatura',W-400,sy+52);
+     for(const cx of [W/2-140,W/2,W/2+140])drawStar(x,cx,sy+190,34,GOLD,RED,4);
+     pageno(x,++n);pages.push(c)}
+  }
+  return pages;
+}
+async function downloadPDF(nome,plano){
+  const pages=await buildPages(nome,plano);
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  pages.forEach((c,i)=>{if(i)doc.addPage();
+    const s=document.createElement('canvas');s.width=992;s.height=1403;
+    s.getContext('2d').drawImage(c,0,0,992,1403);
+    doc.addImage(s.toDataURL('image/jpeg',0.78),'JPEG',0,0,210,297)});
+  doc.save('historias-de-natal-'+nome.toLowerCase().replace(/\s+/g,'-')+'-'+plano+'.pdf');
+  return pages.length;
+}
+async function preview(){
+  const nome=clean($('nome1').value)||'Criança';
+  const pages=await buildPages(nome,plan);
+  $('prev-capa').src=pages[0].toDataURL('image/jpeg',0.8);
+  $('prev-colorir').src=pages[5].toDataURL('image/jpeg',0.8);
+  $('status').textContent=(plan==='essencial'
+    ?'Essencial: 15 histórias personalizadas ('+pages.length+' páginas) com capa, dedicatória, atividades e página da família.'
+    :'Completo: 20 histórias + 50 desenhos extras, cartões, enfeites e certificado ('+pages.length+' páginas).')
+    +($('irmao').checked?' Com o bump, baixa também o livrinho do irmão/da irmã.':'');
+}
+document.querySelectorAll('.plans button').forEach(b=>b.onclick=()=>{plan=b.dataset.plan;document.querySelectorAll('.plans button').forEach(x=>x.classList.toggle('on',x===b));preview()});
+$('irmao').onchange=()=>{$('box-irmao').classList.toggle('hidden',!$('irmao').checked);preview()};
+let t;$('nome1').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(preview,350)});
+$('baixar').onclick=async()=>{
+  const btn=$('baixar');btn.disabled=true;btn.textContent='Montando o PDF…';
+  try{
+    const nome=clean($('nome1').value)||'Criança';
+    await downloadPDF(nome,plan);
+    if($('irmao').checked){const n2=clean($('nome2').value);if(n2)await downloadPDF(n2,plan)}
+    $('status').textContent='Pronto! O PDF baixou no seu aparelho. Boa leitura e boas cores!';
+  }catch(e){$('status').textContent='Algo falhou ao montar o PDF. Confira a conexão e tente de novo.'}
+  btn.disabled=false;btn.textContent='Baixar o livrinho em PDF';
+};
+preview();
+</script>
+</body>
+</html>
