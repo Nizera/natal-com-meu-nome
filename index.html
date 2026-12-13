@@ -123,12 +123,12 @@ img,video{max-width:100%}
 .loop video{display:block;width:100%;height:auto;aspect-ratio:720/900;object-fit:cover;
   border-radius:var(--raio);box-shadow:var(--sombra-capa);background:var(--noite)}
 .loop .quadro{position:relative}
-.btn-som{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;
-  background:rgba(14,26,56,.88);color:var(--creme);border:2px solid var(--dourado);border-radius:999px;
-  font-family:var(--fonte-corpo);font-weight:700;font-size:.98rem;line-height:1.2;padding:11px 18px;cursor:pointer;
+.btn-som{display:flex;align-items:center;gap:6px;min-height:40px;margin:10px 0 0 auto;
+  background:rgba(14,26,56,.88);color:var(--creme);border:1.5px solid var(--dourado);border-radius:999px;
+  font-family:var(--fonte-corpo);font-weight:700;font-size:.78rem;line-height:1;padding:7px 12px;cursor:pointer;
   transition:background-color .16s ease,transform .16s ease}
 .btn-som:hover{background:var(--noite-3);transform:translateY(-1px)}
-.btn-som svg{flex:none;color:var(--dourado)}
+.btn-som svg{flex:none;color:var(--dourado);width:14px;height:14px}
 .btn-som[aria-pressed="true"]{background:var(--dourado);color:var(--noite-2)}
 .btn-som[aria-pressed="true"] svg{color:var(--noite-2)}
 
