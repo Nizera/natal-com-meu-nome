@@ -238,15 +238,56 @@ footer .placeholder{color:var(--creme-suave)}
   .btn{transition:none}
   .btn:hover{transform:none}
 }
+
+/* v2 — estrutura modelada do Proteína Sem Whey */
+.eyebrow{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem;color:var(--dourado);margin-bottom:14px}
+h1 .destaque{color:var(--dourado)}
+.acao-sec{margin-top:14px;color:var(--creme-suave)}
+.acao-sec a{color:var(--dourado);font-weight:700}
+.centro{text-align:center}
+.dor{background:var(--creme-2)}
+.dores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0 36px}
+.dores article{background:var(--branco);border:1px solid var(--linha-escura);border-radius:var(--raio);padding:28px 26px;box-shadow:var(--sombra-cartao)}
+.dores h3{margin-bottom:10px}
+.dores p{color:var(--tinta-suave)}
+.stack .recebe{list-style:none;margin:36px auto 34px;padding:0;max-width:760px;display:grid;gap:14px;font-size:1.08rem}
+.stack .recebe li{background:var(--branco);border:1px solid var(--linha-escura);border-left:6px solid var(--dourado);border-radius:var(--raio-p);padding:16px 20px;box-shadow:var(--sombra-cartao)}
+.stack .acao-sec a{color:var(--dourado-texto)}
+.final{text-align:center}
+.final .intro{margin-left:auto;margin-right:auto}
+.final .acao{margin-top:30px}
+.cta-fixo{display:none}
+@media (max-width:840px){
+  .dores{grid-template-columns:minmax(0,1fr)}
+  body{padding-bottom:84px}
+  .cta-fixo{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:50}
+  .cta-fixo .btn{display:block;width:100%;box-shadow:0 12px 32px rgba(4,8,24,.45)}
+}
+
+.topbar{position:sticky;top:0;z-index:60;background:rgba(14,26,56,.96);border-bottom:1px solid var(--linha-clara);backdrop-filter:blur(8px)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--creme);min-width:0}
+.logo-marca{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:var(--noite-3);border:1px solid var(--linha-clara);display:grid;place-items:center}
+.logo-nome{font-family:var(--fonte-titulo);font-size:1.02rem;line-height:1.15;color:var(--creme)}
+.logo-nome small{display:block;font-family:var(--fonte-corpo);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dourado-claro);margin-top:2px}
+.topbar-cta{margin-left:auto;flex:0 0 auto;background:var(--dourado);color:var(--noite-2);font-weight:700;font-size:.92rem;padding:9px 18px;border-radius:999px;text-decoration:none}
+.topbar-cta:hover{background:var(--dourado-claro)}
+.rodape-marca{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+@media (max-width:560px){.logo-nome{font-size:.92rem}.topbar-cta{padding:8px 14px;font-size:.86rem}}
 </style>
 <script src="https://www.flowyn.com.br/t/d8d2f063-6e43-44ff-919f-8062aff37710.js" async></script>
 </head>
 <body>
 
+<div class="topbar"><div class="wrap">
+  <a class="logo" href="#" aria-label="Histórias de Natal com o meu nome"><span class="logo-marca"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 44c6-3 12-3 18 1 6-4 12-4 18-1v9c-6-3-12-3-18 1-6-4-12-4-18-1z" fill="#fff8ec"/><path d="M32 8l3.4 7.6L43 17l-5.8 5.4 1.5 8L32 26.6 25.3 30.4l1.5-8L21 17l7.6-1.4z" fill="#e9b44c"/></svg></span><span class="logo-nome">Histórias de Natal<small>com o meu nome</small></span></a>
+  <a class="topbar-cta" href="#planos">Quero o livrinho</a>
+</div></div>
 <header class="hero ceu">
   <div class="wrap grade">
     <div class="hero-intro">
-      <h1>Histórias de Natal com o meu nome</h1>
+      <p class="eyebrow">Para mães, pais e avós cristãos</p>
+      <h1>O livrinho de Natal em que Jesus chama <span class="destaque">seu neto pelo nome</span></h1>
       <p class="chamada">O livrinho em que seu neto ouve a história do nascimento de Jesus pelo próprio nome: na capa, na dedicatória e dentro de cada história, com desenhos grandes para colorir.</p>
       <p class="preco">A partir de <strong>R$ 19,90</strong> — PDF para imprimir em casa ou na gráfica, no Pix ou cartão.</p>
       <form class="nome-form" onsubmit="return false">
@@ -256,9 +297,12 @@ footer .placeholder{color:var(--creme-suave)}
       </form>
     </div>
     <div class="hero-acao">
-      <p class="acao"><a class="btn" href="#planos">Quero o livrinho com o nome</a></p>
+      <p class="acao"><a class="btn" href="https://www.flowyn.com.br/checkout/076c905c-46f8-4a18-b7fe-d542cbe8483c">Quero o Completo — R$ 27,90</a></p>
+      <p class="acao-sec"><a href="https://www.flowyn.com.br/checkout/badba06c-17b7-4408-ae6f-42834e6f04e2">ou comece pelo Essencial — R$ 19,90</a> · <a href="#planos">comparar os dois</a></p>
       <ul class="selos">
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg>7 dias de garantia</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pagamento seguro no Pix ou cartão</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>Entrega imediata após o pagamento</li>
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5.6L20 9.3l-4 4 1 6-5-2.9L7 19.3l1-6-4-4 5.5-.7L12 3z"/></svg>Sem Papai Noel: o centro do Natal é Jesus</li>
       </ul>
     </div>
@@ -278,44 +322,15 @@ footer .placeholder{color:var(--creme-suave)}
 </header>
 
 <main>
-<section class="secao video-narrado" aria-labelledby="video-titulo">
-  <div class="wrap grade">
-    <div>
-      <h2 id="video-titulo">Veja e ouça como é o livrinho</h2>
-      <p>Aperte o play e ouça: em 46 segundos você vê a capa com o nome da criança, as histórias da Bíblia para colorir e como presentear seu neto neste Natal.</p>
-      <p class="acao"><a class="btn" href="#planos">Quero o livrinho com o nome</a></p>
-    </div>
-    <figure style="margin:0">
-      <video id="video-narrado" src="assets/video-narrado.mp4" poster="assets/video-narrado-poster.jpg" width="720" height="1280"
-             controls playsinline preload="none"
-             aria-label="Vídeo narrado apresentando o livrinho Histórias de Natal com o meu nome"></video>
-      <figcaption class="legenda">Vídeo com som — toque no play para ouvir</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="secao" aria-labelledby="como-funciona">
+<section class="secao dor" aria-labelledby="dor-titulo">
   <div class="wrap">
-    <h2 id="como-funciona">Como funciona</h2>
-    <p class="intro">Você compra, escreve o nome, baixa o PDF e imprime. O livrinho nasce pronto para a criança ouvir, colorir e guardar.</p>
-    <ol class="passos">
-      <li>
-        <span class="numero" aria-hidden="true">1</span>
-        <h3>Compre no Pix ou cartão</h3>
-        <p>Escolha o Essencial ou o Completo e receba o acesso ao livrinho logo após a confirmação do pagamento.</p>
-      </li>
-      <li>
-        <span class="numero" aria-hidden="true">2</span>
-        <h3>Escreva o nome e confira a prévia</h3>
-        <p>Digite o nome da criança e veja a capa e as páginas antes de gerar o PDF. O nome não fica guardado.</p>
-      </li>
-      <li>
-        <span class="numero" aria-hidden="true">3</span>
-        <h3>Baixe o PDF e imprima</h3>
-        <p>Imprima em casa ou na gráfica, grampeie ou encaderne, e leiam juntos — uma história por vez.</p>
-      </li>
-    </ol>
-    <p class="nota-nome">O nome entra <strong>na capa, na dedicatória e dentro de cada história</strong>: a criança é chamada pelo nome do começo ao fim, e a história deixa de ser “de alguém” para ser dela.</p>
+    <h2 id="dor-titulo">Todo ano é o mesmo presente genérico — e o Natal vira só Papai Noel e tela.</h2>
+    <div class="dores">
+      <article><h3>“Ele ganha brinquedo e esquece em dois dias”</h3><p>Você quer presentear com algo que fique: uma memória de vocês dois, lendo juntos a história do nascimento de Jesus.</p></article>
+      <article><h3>“Quero ensinar o verdadeiro Natal”</h3><p>Sem Papai Noel: o centro é Jesus, com as histórias contadas na ordem da Bíblia e a referência de cada passagem para lerem juntos.</p></article>
+      <article><h3>“Não sei o que fazer com ele nas férias”</h3><p>Desenhos grandes para colorir, atividades e versículos: tempo longe da tela, com a criança chamada pelo próprio nome em cada história.</p></article>
+    </div>
+    <p class="acao centro"><a class="btn" href="#planos">Quero presentear com o nome dele(a)</a></p>
   </div>
 </section>
 
@@ -360,66 +375,44 @@ footer .placeholder{color:var(--creme-suave)}
   </div>
 </section>
 
-<section class="secao" aria-labelledby="historias">
+<section class="secao stack" aria-labelledby="stack-titulo">
   <div class="wrap">
-    <h2 id="historias">As 15 histórias do Essencial</h2>
-    <p class="intro">Da promessa de Deus à fuga para o Egito, seguindo a ordem da Bíblia. Cada história traz a referência da passagem, para você conferir e ler junto depois.</p>
-    <ul class="grade-historias">
-      <li><img src="assets/hist-01.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história A promessa de Deus"><div class="info"><h3>A promessa de Deus</h3><p class="ref">Isaías 9.6</p></div></li>
-      <li><img src="assets/hist-02.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Zacarias e Isabel recebem uma notícia"><div class="info"><h3>Zacarias e Isabel recebem uma notícia</h3><p class="ref">Lucas 1.5-25</p></div></li>
-      <li><img src="assets/hist-03.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história O anjo visita Maria"><div class="info"><h3>O anjo visita Maria</h3><p class="ref">Lucas 1.26-38</p></div></li>
-      <li><img src="assets/hist-04.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Maria visita Isabel"><div class="info"><h3>Maria visita Isabel</h3><p class="ref">Lucas 1.39-56</p></div></li>
-      <li><img src="assets/hist-05.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história O sonho de José"><div class="info"><h3>O sonho de José</h3><p class="ref">Mateus 1.18-25</p></div></li>
-      <li><img src="assets/hist-06.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história A viagem para Belém"><div class="info"><h3>A viagem para Belém</h3><p class="ref">Lucas 2.1-5</p></div></li>
-      <li><img src="assets/hist-07.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Não havia lugar na hospedaria"><div class="info"><h3>Não havia lugar na hospedaria</h3><p class="ref">Lucas 2.6-7</p></div></li>
-      <li><img src="assets/hist-08.jpg" width="420" height="594" loading="lazy" alt="Desenho para colorir da história Jesus nasceu na manjedoura"><div class="info"><h3>Jesus nasceu na manjedoura</h3><p class="ref">Lucas 2.7</p></div></li>
-      <li><img src="assets/hist-09.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história O anjo e os pastores"><div class="info"><h3>O anjo e os pastores</h3><p class="ref">Lucas 2.8-14</p></div></li>
-      <li><img src="assets/hist-10.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Os pastores visitam Jesus"><div class="info"><h3>Os pastores visitam Jesus</h3><p class="ref">Lucas 2.15-20</p></div></li>
-      <li><img src="assets/hist-11.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Simeão vê o Salvador"><div class="info"><h3>Simeão vê o Salvador</h3><p class="ref">Lucas 2.25-35</p></div></li>
-      <li><img src="assets/hist-12.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Ana agradece a Deus"><div class="info"><h3>Ana agradece a Deus</h3><p class="ref">Lucas 2.36-38</p></div></li>
-      <li><img src="assets/hist-13.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história A estrela guia os magos"><div class="info"><h3>A estrela guia os magos</h3><p class="ref">Mateus 2.1-10</p></div></li>
-      <li><img src="assets/hist-14.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Os presentes dos magos"><div class="info"><h3>Os presentes dos magos</h3><p class="ref">Mateus 2.11-12</p></div></li>
-      <li><img src="assets/hist-15.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Deus protege Jesus no Egito"><div class="info"><h3>Deus protege Jesus no Egito</h3><p class="ref">Mateus 2.13-23</p></div></li>
+    <h2 id="stack-titulo">Tudo o que você recebe, em um PDF só</h2>
+    <ul class="recebe">
+      <li><strong>15 histórias da Bíblia</strong> no Essencial — <strong>20 no Completo</strong>, da promessa de Deus à fuga para o Egito</li>
+      <li><strong>Nome da criança</strong> na capa, na dedicatória para você assinar e dentro de cada história</li>
+      <li><strong>4 páginas por história:</strong> abertura com o nome, texto curto para ler junto, desenho grande para colorir e atividade com versículo</li>
+      <li><strong>No Completo:</strong> 50 desenhos extras, 8 cartões e 12 enfeites para imprimir e montar, certificado com o nome</li>
+      <li><strong>Acesso imediato</strong> após o pagamento, com código do plano: gera com o nome, baixa e imprime em casa ou na gráfica</li>
+      <li><strong>7 dias de garantia</strong> — se não for para a sua família, devolvemos o valor</li>
     </ul>
-    <div class="mais-cinco">
-      <h3>No Completo entram mais 5 histórias — 20 no total</h3>
-      <ul>
-        <li>Uma profecia sobre Belém <span class="ref">Miqueias 5.2</span></li>
-        <li>Emanuel, Deus conosco <span class="ref">Isaías 7.14</span></li>
-        <li>João Batista nasce <span class="ref">Lucas 1.57-66</span></li>
-        <li>Jesus é apresentado no templo <span class="ref">Lucas 2.22-24</span></li>
-        <li>Jesus cresce em Nazaré <span class="ref">Lucas 2.39-40, 52</span></li>
-      </ul>
-    </div>
+    <p class="acao centro"><a class="btn" href="https://www.flowyn.com.br/checkout/076c905c-46f8-4a18-b7fe-d542cbe8483c">Quero o Completo — R$ 27,90</a></p>
+    <p class="acao-sec centro"><a href="https://www.flowyn.com.br/checkout/badba06c-17b7-4408-ae6f-42834e6f04e2">ou o Essencial — R$ 19,90</a></p>
   </div>
 </section>
 
-<section class="secao ceu" aria-labelledby="bonus">
+<section class="secao" aria-labelledby="como-funciona">
   <div class="wrap">
-    <h2 id="bonus">No Completo, ainda vem</h2>
-    <p class="intro">Além das 20 histórias, o Completo traz páginas para a criança colorir, recortar, montar e presentear a família.</p>
-    <ul class="grade-bonus">
+    <h2 id="como-funciona">Como funciona</h2>
+    <p class="intro">Você compra, recebe o código de acesso, gera o livrinho com o nome e imprime. O livrinho nasce pronto para a criança ouvir, colorir e guardar.</p>
+    <ol class="passos">
       <li>
-        <img src="assets/bonus-desenhos.jpg" width="560" height="789" loading="lazy" alt="Um dos 50 desenhos extras para colorir do plano Completo">
-        <h3>50 desenhos extras</h3>
-        <p>Mais páginas para colorir nos dias de férias, sem repetir as das histórias.</p>
+        <span class="numero" aria-hidden="true">1</span>
+        <h3>Compre no Pix ou cartão</h3>
+        <p>Escolha o Essencial ou o Completo e receba o acesso ao livrinho logo após a confirmação do pagamento.</p>
       </li>
       <li>
-        <img src="assets/pg136-136.jpg" width="900" height="1272" loading="lazy" alt="Página real dos cartões de Natal para colorir, recortar, dobrar e escrever a mensagem">
-        <h3>8 cartões para imprimir</h3>
-        <p>Colorir, recortar, dobrar e entregar para a vovó, o vovô e quem mais a criança amar.</p>
+        <span class="numero" aria-hidden="true">2</span>
+        <h3>Receba o código e escreva o nome</h3>
+        <p>Após o pagamento você recebe o código de acesso do seu plano. Digite o nome da criança e confira a prévia da capa e das páginas. O nome não fica guardado.</p>
       </li>
       <li>
-        <img src="assets/pg140-140.jpg" width="900" height="1272" loading="lazy" alt="Página real dos enfeites de Natal para colorir e recortar: estrela, anjo, sino e vela">
-        <h3>12 enfeites para recortar</h3>
-        <p>Estrela, anjo, sino e vela para colorir e pendurar na árvore ou na porta.</p>
+        <span class="numero" aria-hidden="true">3</span>
+        <h3>Baixe o PDF e imprima</h3>
+        <p>Imprima em casa ou na gráfica, grampeie ou encaderne, e leiam juntos — uma história por vez.</p>
       </li>
-      <li>
-        <img src="assets/pg143-143.jpg" width="900" height="1272" loading="lazy" alt="Certificado real do plano Completo, com o nome da criança, para imprimir ao terminar as histórias">
-        <h3>Certificado com o nome</h3>
-        <p>Para imprimir e entregar quando ela terminar de conhecer as histórias do nascimento de Jesus.</p>
-      </li>
-    </ul>
+    </ol>
+    <p class="nota-nome">O nome entra <strong>na capa, na dedicatória e dentro de cada história</strong>: a criança é chamada pelo nome do começo ao fim, e a história deixa de ser “de alguém” para ser dela.</p>
   </div>
 </section>
 
@@ -458,6 +451,85 @@ footer .placeholder{color:var(--creme-suave)}
     </div>
     <p class="irmao">Tem irmão ou irmã? Adicione o <strong>segundo livrinho, com outro nome, por + R$ 7,90</strong> — ninguém fica só olhando o outro colorir.</p>
     <p class="pagamento">Pagamento no Pix ou cartão. Produto digital em PDF: nada chega pelo correio, você imprime quando quiser.</p>
+  </div>
+</section>
+
+<section class="secao ceu" aria-labelledby="bonus">
+  <div class="wrap">
+    <h2 id="bonus">No Completo, ainda vem</h2>
+    <p class="intro">Além das 20 histórias, o Completo traz páginas para a criança colorir, recortar, montar e presentear a família.</p>
+    <ul class="grade-bonus">
+      <li>
+        <img src="assets/bonus-desenhos.jpg" width="560" height="789" loading="lazy" alt="Um dos 50 desenhos extras para colorir do plano Completo">
+        <h3>50 desenhos extras</h3>
+        <p>Mais páginas para colorir nos dias de férias, sem repetir as das histórias.</p>
+      </li>
+      <li>
+        <img src="assets/pg136-136.jpg" width="900" height="1272" loading="lazy" alt="Página real dos cartões de Natal para colorir, recortar, dobrar e escrever a mensagem">
+        <h3>8 cartões para imprimir</h3>
+        <p>Colorir, recortar, dobrar e entregar para a vovó, o vovô e quem mais a criança amar.</p>
+      </li>
+      <li>
+        <img src="assets/pg140-140.jpg" width="900" height="1272" loading="lazy" alt="Página real dos enfeites de Natal para colorir e recortar: estrela, anjo, sino e vela">
+        <h3>12 enfeites para recortar</h3>
+        <p>Estrela, anjo, sino e vela para colorir e pendurar na árvore ou na porta.</p>
+      </li>
+      <li>
+        <img src="assets/pg143-143.jpg" width="900" height="1272" loading="lazy" alt="Certificado real do plano Completo, com o nome da criança, para imprimir ao terminar as histórias">
+        <h3>Certificado com o nome</h3>
+        <p>Para imprimir e entregar quando ela terminar de conhecer as histórias do nascimento de Jesus.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="historias">
+  <div class="wrap">
+    <h2 id="historias">As 15 histórias do Essencial</h2>
+    <p class="intro">Da promessa de Deus à fuga para o Egito, seguindo a ordem da Bíblia. Cada história traz a referência da passagem, para você conferir e ler junto depois.</p>
+    <ul class="grade-historias">
+      <li><img src="assets/hist-01.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história A promessa de Deus"><div class="info"><h3>A promessa de Deus</h3><p class="ref">Isaías 9.6</p></div></li>
+      <li><img src="assets/hist-02.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Zacarias e Isabel recebem uma notícia"><div class="info"><h3>Zacarias e Isabel recebem uma notícia</h3><p class="ref">Lucas 1.5-25</p></div></li>
+      <li><img src="assets/hist-03.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história O anjo visita Maria"><div class="info"><h3>O anjo visita Maria</h3><p class="ref">Lucas 1.26-38</p></div></li>
+      <li><img src="assets/hist-04.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Maria visita Isabel"><div class="info"><h3>Maria visita Isabel</h3><p class="ref">Lucas 1.39-56</p></div></li>
+      <li><img src="assets/hist-05.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história O sonho de José"><div class="info"><h3>O sonho de José</h3><p class="ref">Mateus 1.18-25</p></div></li>
+      <li><img src="assets/hist-06.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história A viagem para Belém"><div class="info"><h3>A viagem para Belém</h3><p class="ref">Lucas 2.1-5</p></div></li>
+      <li><img src="assets/hist-07.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Não havia lugar na hospedaria"><div class="info"><h3>Não havia lugar na hospedaria</h3><p class="ref">Lucas 2.6-7</p></div></li>
+      <li><img src="assets/hist-08.jpg" width="420" height="594" loading="lazy" alt="Desenho para colorir da história Jesus nasceu na manjedoura"><div class="info"><h3>Jesus nasceu na manjedoura</h3><p class="ref">Lucas 2.7</p></div></li>
+      <li><img src="assets/hist-09.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história O anjo e os pastores"><div class="info"><h3>O anjo e os pastores</h3><p class="ref">Lucas 2.8-14</p></div></li>
+      <li><img src="assets/hist-10.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Os pastores visitam Jesus"><div class="info"><h3>Os pastores visitam Jesus</h3><p class="ref">Lucas 2.15-20</p></div></li>
+      <li><img src="assets/hist-11.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Simeão vê o Salvador"><div class="info"><h3>Simeão vê o Salvador</h3><p class="ref">Lucas 2.25-35</p></div></li>
+      <li><img src="assets/hist-12.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Ana agradece a Deus"><div class="info"><h3>Ana agradece a Deus</h3><p class="ref">Lucas 2.36-38</p></div></li>
+      <li><img src="assets/hist-13.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história A estrela guia os magos"><div class="info"><h3>A estrela guia os magos</h3><p class="ref">Mateus 2.1-10</p></div></li>
+      <li><img src="assets/hist-14.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Os presentes dos magos"><div class="info"><h3>Os presentes dos magos</h3><p class="ref">Mateus 2.11-12</p></div></li>
+      <li><img src="assets/hist-15.jpg" width="420" height="592" loading="lazy" alt="Desenho para colorir da história Deus protege Jesus no Egito"><div class="info"><h3>Deus protege Jesus no Egito</h3><p class="ref">Mateus 2.13-23</p></div></li>
+    </ul>
+    <div class="mais-cinco">
+      <h3>No Completo entram mais 5 histórias — 20 no total</h3>
+      <ul>
+        <li>Uma profecia sobre Belém <span class="ref">Miqueias 5.2</span></li>
+        <li>Emanuel, Deus conosco <span class="ref">Isaías 7.14</span></li>
+        <li>João Batista nasce <span class="ref">Lucas 1.57-66</span></li>
+        <li>Jesus é apresentado no templo <span class="ref">Lucas 2.22-24</span></li>
+        <li>Jesus cresce em Nazaré <span class="ref">Lucas 2.39-40, 52</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="secao video-narrado" aria-labelledby="video-titulo">
+  <div class="wrap grade">
+    <div>
+      <h2 id="video-titulo">Veja e ouça como é o livrinho</h2>
+      <p>Aperte o play e ouça: em 46 segundos você vê a capa com o nome da criança, as histórias da Bíblia para colorir e como presentear seu neto neste Natal.</p>
+      <p class="acao"><a class="btn" href="#planos">Quero o livrinho com o nome</a></p>
+    </div>
+    <figure style="margin:0">
+      <video id="video-narrado" src="assets/video-narrado.mp4" poster="assets/video-narrado-poster.jpg" width="720" height="1280"
+             controls playsinline preload="none"
+             aria-label="Vídeo narrado apresentando o livrinho Histórias de Natal com o meu nome"></video>
+      <figcaption class="legenda">Vídeo com som — toque no play para ouvir</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -511,22 +583,25 @@ footer .placeholder{color:var(--creme-suave)}
   </div>
 </section>
 
-<section class="gratis ceu" aria-labelledby="gratis-titulo">
+<section class="secao final ceu" aria-labelledby="final-titulo">
   <div class="wrap">
-    <h2 id="gratis-titulo">Agora não? Leve um desenho de presente</h2>
-    <p>Uma página para imprimir e colorir hoje, sem cadastro. Se a criança gostar, o livrinho com o nome dela espera aqui.</p>
-    <p><a class="btn" href="assets/desenho-gratis.pdf" download>Baixar o desenho grátis</a></p>
+    <h2 id="final-titulo">Neste Natal, ele pode ouvir a história de Jesus pelo próprio nome.</h2>
+    <p class="intro">Escolha o plano, receba o código, gere com o nome e imprima hoje mesmo — sem esperar correio, sem presente genérico.</p>
+    <p class="acao"><a class="btn" href="https://www.flowyn.com.br/checkout/076c905c-46f8-4a18-b7fe-d542cbe8483c">Quero o Completo — R$ 27,90</a></p>
+    <p class="acao-sec"><a href="https://www.flowyn.com.br/checkout/badba06c-17b7-4408-ae6f-42834e6f04e2">ou o Essencial — R$ 19,90</a> · Pix ou cartão · 7 dias de garantia</p>
   </div>
 </section>
-</main>
 
+</main>
 <footer>
   <div class="wrap">
-    <p><strong>Histórias de Natal com o meu nome</strong> — produto digital em PDF, com acesso liberado após o pagamento. Garantia de 7 dias.</p>
+    <div class="rodape-marca"><span class="logo-marca"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 44c6-3 12-3 18 1 6-4 12-4 18-1v9c-6-3-12-3-18 1-6-4-12-4-18-1z" fill="#fff8ec"/><path d="M32 8l3.4 7.6L43 17l-5.8 5.4 1.5 8L32 26.6 25.3 30.4l1.5-8L21 17l7.6-1.4z" fill="#e9b44c"/></svg></span><span class="logo-nome">Histórias de Natal<small>com o meu nome</small></span></div>
+    <p>Produto digital em PDF, com acesso liberado logo após a confirmação do pagamento. Pagamento seguro no Pix ou cartão · entrega imediata · garantia de 7 dias.</p>
     <p class="placeholder">Razão social, CNPJ e e-mail de atendimento entram aqui antes da divulgação.</p>
   </div>
 </footer>
 
+<div class="cta-fixo"><a class="btn" href="#planos">Quero o livrinho — a partir de R$ 19,90</a></div>
 <script>
 (function(){
   var input=document.getElementById('nome'), capa=document.getElementById('nome-capa');
@@ -568,6 +643,22 @@ footer .placeholder{color:var(--creme-suave)}
       });
     },{threshold:.35}).observe(video);
   }
+})();
+</script>
+
+<script>
+// Repassa parâmetros de campanha (UTMs, fbclid e afins) aos checkouts Flowyn,
+// sem alterar o snippet de tracking da Flowyn.
+(function(){
+  var chaves=["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","gclid","ttclid"];
+  var atuais=new URLSearchParams(window.location.search), repassar=new URLSearchParams();
+  chaves.forEach(function(k){ if(atuais.has(k)) repassar.set(k,atuais.get(k)); });
+  if(![...repassar.keys()].length) return;
+  document.querySelectorAll('a[href*="flowyn.com.br/checkout/"]').forEach(function(a){
+    var u=new URL(a.href);
+    repassar.forEach(function(v,k){ if(!u.searchParams.has(k)) u.searchParams.set(k,v); });
+    a.href=u.toString();
+  });
 })();
 </script>
 </body>
