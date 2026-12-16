@@ -62,9 +62,16 @@ img,video{max-width:100%}
 
 /* Hero */
 .hero{background-color:var(--noite);padding:56px 0 68px}
-.hero .grade{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:48px;grid-template-areas:'intro capa' 'acao capa'}
+.hero .grade{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:48px;grid-template-areas:'intro vsl' 'acao vsl' 'capa vsl'}
 .hero-intro{grid-area:intro;align-self:end}
 .hero-acao{grid-area:acao;align-self:start}
+.hero-vsl{grid-area:vsl;align-self:start;max-width:430px;width:100%;margin:0 auto}
+.hero-vsl .quadro{position:relative;border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra-capa);background:var(--noite-2)}
+.hero-vsl video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--noite-2)}
+.vsl-play{position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:var(--fonte-corpo)}
+.vsl-play .circulo{width:84px;height:84px;border-radius:50%;background:var(--dourado);display:grid;place-items:center;box-shadow:0 10px 30px rgba(4,8,24,.45)}
+.vsl-play .rotulo{background:rgba(14,26,56,.88);color:var(--creme);border:1.5px solid var(--linha-clara);border-radius:999px;font-weight:700;font-size:1rem;padding:10px 22px}
+.vsl-play[hidden]{display:none}
 .hero .chamada{font-size:1.18rem;color:var(--creme);margin-top:18px;max-width:34em}
 .hero .preco{margin-top:20px;font-size:1.08rem;color:var(--creme-suave)}
 .hero .preco strong{color:var(--dourado);font-size:1.35rem}
@@ -211,8 +218,13 @@ footer .placeholder{color:var(--creme-suave)}
 }
 @media (max-width:840px){
   .secao{padding:56px 0}
-  .hero{padding:28px 0 52px}
-  .hero .grade{grid-template-columns:minmax(0,1fr);grid-template-areas:'intro' 'acao' 'capa';row-gap:26px}
+  .hero{padding:22px 0 52px}
+  .hero h1{font-size:1.92rem}
+  .hero .chamada{display:none}
+  .hero .preco{margin-top:12px}
+  .hero .acao{margin-top:4px}
+  .hero .grade{grid-template-columns:minmax(0,1fr);grid-template-areas:'intro' 'vsl' 'acao' 'capa';row-gap:22px}
+  .hero-vsl{max-width:min(308px,100%)}
   .hero .capa{max-width:min(332px,100%)}
   .nome-form{max-width:none}
   .hero .btn{width:100%}
@@ -287,6 +299,17 @@ h1 .destaque{color:var(--dourado)}
       <p class="chamada">O livrinho em que seu filho ou neto ouve a história do nascimento de Jesus pelo próprio nome: na capa, na dedicatória e dentro de cada história, com desenhos grandes para colorir.</p>
       <p class="preco">A partir de <strong>R$ 19,90</strong> — PDF para imprimir em casa ou na gráfica, no Pix ou cartão.</p>
     </div>
+    <div class="hero-vsl">
+      <div class="quadro">
+        <video id="video-vsl" data-src="assets/vsl-hero.mp4" poster="assets/vsl-hero-poster.webp" width="540" height="676"
+               playsinline preload="none"
+               aria-label="Vídeo de apresentação do livrinho Histórias de Natal com o meu nome"></video>
+        <button class="vsl-play" id="btn-play-vsl" type="button" aria-label="Assistir ao vídeo de apresentação, 1 minuto e 17 segundos">
+          <span class="circulo"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#0e1a38"/></svg></span>
+          <span class="rotulo">Toque para assistir (1min17s)</span>
+        </button>
+      </div>
+    </div>
     <div class="hero-acao">
       <p class="acao"><a class="btn" href="https://www.flowyn.com.br/checkout/076c905c-46f8-4a18-b7fe-d542cbe8483c">Quero o Completo — R$ 27,90</a></p>
       <p class="acao-sec"><a href="https://www.flowyn.com.br/checkout/badba06c-17b7-4408-ae6f-42834e6f04e2">ou comece pelo Essencial — R$ 19,90</a> · <a href="#planos">comparar os dois</a></p>
@@ -305,7 +328,7 @@ h1 .destaque{color:var(--dourado)}
     <div class="hero-visual">
       <p class="previa-rotulo">Prévia da capa, com o nome que você digitar</p>
       <div class="capa" role="img" aria-label="Prévia da capa personalizada do livrinho">
-        <img src="assets/capa-arte.webp" width="720" height="1080" alt="" fetchpriority="high">
+        <img src="assets/capa-arte.webp" width="720" height="1080" alt="" loading="lazy">
         <div class="texto" aria-hidden="true">
           <div class="titulo">Histórias de Natal</div>
           <div class="sub">com o meu nome</div>
@@ -611,6 +634,16 @@ h1 .destaque{color:var(--dourado)}
 
   var video=document.getElementById('loop-capas');
   var narrado=document.getElementById('video-narrado');
+  var vsl=document.getElementById('video-vsl');
+  var btnPlayVsl=document.getElementById('btn-play-vsl');
+  if(vsl && btnPlayVsl) btnPlayVsl.addEventListener('click',function(){
+    if(!vsl.getAttribute('src') && vsl.dataset.src) vsl.src=vsl.dataset.src;
+    vsl.setAttribute('controls','');
+    btnPlayVsl.hidden=true;
+    if(narrado && !narrado.paused) narrado.pause();
+    if(video && !video.muted) definirSomLoop(false);
+    var p=vsl.play(); if(p) p.catch(function(){ btnPlayVsl.hidden=false; });
+  });
   var btnSom=document.getElementById('btn-som-loop');
   function carregarLoop(){
     if(video && !video.getAttribute('src') && video.dataset.src){
