@@ -187,6 +187,16 @@ img,video{max-width:100%}
 .pagamento{margin-top:10px;color:var(--tinta-suave)}
 .placeholder{margin-top:16px;font-size:.9rem;color:var(--tinta-suave);font-style:italic}
 
+.ancora{color:var(--tinta-suave);font-size:.95rem;margin-top:6px}
+.ancora strong{color:inherit}
+.hero .ancora{color:#d8e2f5}
+.plano .ancora{text-align:center}
+.compara{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:26px}
+.compara article{border:1px solid var(--linha-escura);border-radius:18px;padding:22px;background:var(--branco)}
+.compara article.com{border-color:var(--dourado);background:#fffaf0}
+.compara h3{margin-bottom:12px}
+.compara ul{list-style:none;display:grid;gap:10px;color:var(--tinta-suave)}
+@media (max-width:560px){.compara{grid-template-columns:minmax(0,1fr)}}
 /* Garantia, honestidade e FAQ */
 .garantia{background:var(--branco)}
 .garantia .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:8px}
@@ -294,10 +304,10 @@ h1 .destaque{color:var(--dourado)}
 <header class="hero ceu">
   <div class="wrap grade">
     <div class="hero-intro">
-      <p class="eyebrow">Para mães, pais e avós cristãos</p>
+      <p class="eyebrow">Para mães, pais e avós cristãos · <span class="dias-natal">gere e imprima hoje</span></p>
       <h1>O livrinho de Natal em que Jesus chama <span class="destaque">seu filho ou neto pelo nome</span></h1>
       <p class="chamada">O livrinho em que seu filho ou neto ouve a história do nascimento de Jesus pelo próprio nome: na capa, na dedicatória e dentro de cada história, com desenhos grandes para colorir.</p>
-      <p class="preco">A partir de <strong>R$ 19,90</strong> — PDF para imprimir em casa ou na gráfica, no Pix ou cartão.</p>
+      <p class="preco">A partir de <strong>R$ 19,90</strong> — menos de <strong>R$ 1,33 por história</strong>. PDF para imprimir em casa, no Pix ou cartão.</p>
     </div>
     <div class="hero-vsl">
       <div class="quadro">
@@ -350,6 +360,30 @@ h1 .destaque{color:var(--dourado)}
       <article><h3>“Não sei o que fazer com ele nas férias”</h3><p>Desenhos grandes para colorir, atividades e versículos: tempo longe da tela, com a criança chamada pelo próprio nome em cada história.</p></article>
     </div>
     <p class="acao centro"><a class="btn" href="#planos">Quero presentear com o nome dele(a)</a></p>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="compara-titulo">
+  <div class="wrap">
+    <h2 id="compara-titulo">O mesmo Natal, com e sem o nome dela</h2>
+    <div class="compara">
+      <article>
+        <h3>Sem o livrinho</h3>
+        <ul>
+          <li>Mais um presente genérico, esquecido em poucos dias</li>
+          <li>A história do Natal contada só pelo Papai Noel e pela tela</li>
+          <li>Você procurando atividade na internet para ocupar as férias</li>
+        </ul>
+      </article>
+      <article class="com">
+        <h3>Com o livrinho personalizado</h3>
+        <ul>
+          <li>Jesus chama seu filho ou neto pelo próprio nome, história após história</li>
+          <li>Tempo de vocês dois: ler, colorir e guardar a dedicatória assinada</li>
+          <li>Uma história por vez, longe da tela, até a véspera e nas férias</li>
+        </ul>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -443,6 +477,7 @@ h1 .destaque{color:var(--dourado)}
       <article class="plano plano-essencial">
         <h3>Essencial</h3>
         <p class="valor"><small>R$</small> 19,90</p>
+        <p class="ancora">Menos de <strong>R$ 1,33 por história</strong> — menos que um lanche, por 15 noites de leitura juntos.</p>
         <p class="resumo">O livrinho completo das 15 histórias, para imprimir e ler junto.</p>
         <ul>
           <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>15 histórias da Bíblia, com referência de cada passagem</li>
@@ -456,6 +491,7 @@ h1 .destaque{color:var(--dourado)}
         <span class="selo">Mais completo</span>
         <h3>Completo</h3>
         <p class="valor"><small>R$</small> 27,90</p>
+        <p class="ancora">Menos de <strong>R$ 0,20 por página</strong> nas 143 páginas — histórias, desenhos, cartões, enfeites e certificado.</p>
         <p class="resumo">Tudo do Essencial, e mais: mais histórias e os bônus para colorir e presentear.</p>
         <ul>
           <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>20 histórias da Bíblia, com referência de cada passagem</li>
@@ -598,6 +634,26 @@ h1 .destaque{color:var(--dourado)}
         <summary>Como recebo depois de pagar?</summary>
         <p>Você recebe o acesso ao livrinho após a confirmação do pagamento, escreve o nome da criança, confere a prévia e baixa o PDF na hora.</p>
       </details>
+      <details>
+        <summary>Ainda dá tempo? O Natal está chegando.</summary>
+        <p>Dá — e é justamente por isso que ele é em PDF. <span class="dias-natal">Gere e imprima hoje</span>: sem esperar correio nem gráfica encomendar. Vocês podem ler uma história por dia até a véspera, ou começar hoje mesmo, do seu ritmo.</p>
+      </details>
+      <details>
+        <summary>Preciso de impressora colorida?</summary>
+        <p>Não. Os desenhos são grandes e com traço grosso, feitos para colorir — saem bem em preto e branco, e a criança pinta do jeito dela. Se quiser a capa colorida, imprima só ela numa gráfica.</p>
+      </details>
+      <details>
+        <summary>Dá trabalho preparar? Não sou boa com tecnologia.</summary>
+        <p>É simples: você recebe o código de acesso, digita o nome da criança, confere a prévia da capa e baixa o PDF. Depois é imprimir, grampear ou encadernar — sem recortar peça por peça nem montar nada complicado.</p>
+      </details>
+      <details>
+        <summary>Posso imprimir mais de uma vez?</summary>
+        <p>Pode. O PDF fica com você: se uma página rasgar ou a criança quiser colorir de novo, imprima outra vez para a sua família. Só não é permitido revender ou compartilhar o arquivo.</p>
+      </details>
+      <details>
+        <summary>E se eu não gostar?</summary>
+        <p>Você tem 7 dias de garantia. Se não for para a sua família, peça o reembolso nesse prazo e devolvemos o valor integral.</p>
+      </details>
     </div>
   </div>
 </section>
@@ -605,7 +661,7 @@ h1 .destaque{color:var(--dourado)}
 <section class="secao final ceu" aria-labelledby="final-titulo">
   <div class="wrap">
     <h2 id="final-titulo">Neste Natal, ele pode ouvir a história de Jesus pelo próprio nome.</h2>
-    <p class="intro">Escolha o plano, receba o código, gere com o nome e imprima hoje mesmo — sem esperar correio, sem presente genérico.</p>
+    <p class="intro">Escolha o plano, receba o código, gere com o nome e imprima hoje mesmo — <span class="dias-natal">ainda dá tempo</span>, sem esperar correio e sem presente genérico.</p>
     <p class="acao"><a class="btn" href="https://www.flowyn.com.br/checkout/076c905c-46f8-4a18-b7fe-d542cbe8483c">Quero o Completo — R$ 27,90</a></p>
     <p class="acao-sec"><a href="https://www.flowyn.com.br/checkout/badba06c-17b7-4408-ae6f-42834e6f04e2">ou o Essencial — R$ 19,90</a> · Pix ou cartão · 7 dias de garantia</p>
   </div>
@@ -622,6 +678,13 @@ h1 .destaque{color:var(--dourado)}
 
 <script>
 (function(){
+  (function(){
+    var hoje=new Date(); hoje.setHours(0,0,0,0);
+    var natal=new Date(hoje.getFullYear(),11,25);
+    var dias=Math.round((natal-hoje)/86400000);
+    var texto = dias>1 ? 'faltam '+dias+' dias para o Natal' : dias===1 ? 'amanhã é Natal' : dias===0 ? 'hoje é Natal' : 'gere e imprima hoje';
+    document.querySelectorAll('.dias-natal').forEach(function(el){ el.textContent=texto; });
+  })();
   var input=document.getElementById('nome'), capa=document.getElementById('nome-capa');
   function atualizar(){
     var v=input.value.trim();
