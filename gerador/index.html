@@ -19,8 +19,15 @@
   .plans{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
   .plans button{padding:10px 4px;border-radius:11px;border:1.5px solid #d6c9b4;background:#fff;font:700 13px Arial;cursor:pointer}
   .plans button.on{background:var(--navy);border-color:var(--navy);color:#fff}
-  .check{display:flex;gap:10px;align-items:flex-start;font:14px/1.45 Arial;margin-top:16px}
-  .check input{width:auto;margin-top:3px}
+  .qty{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .qty button{padding:13px 8px;border-radius:12px;border:2px solid #d6c9b4;background:#fff;font:700 14px/1.35 Arial;cursor:pointer;color:var(--ink)}
+  .qty button small{display:block;font-weight:400;color:var(--muted);margin-top:3px}
+  .qty button.on{background:#fdf1d7;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+  .qty button.on small{color:#7a5a12}
+  .two-books{background:#fdf1d7;border:1.5px solid var(--gold);border-radius:12px;padding:12px 13px;margin-top:14px;font:14px/1.55 Arial}
+  .two-books strong{color:#7a5a12}
+  .downloads{display:grid;gap:8px;margin-top:14px}
+  .downloads a{display:block;text-align:center;padding:13px;border-radius:12px;background:var(--navy);color:#fff;font:700 15px Arial;text-decoration:none}
   .cta{width:100%;margin-top:20px;padding:15px;border:0;border-radius:13px;background:var(--red);color:#fff;font:700 16px Arial;cursor:pointer}
   .cta:disabled{opacity:.55;cursor:wait}
   .note{font:12.5px/1.55 Arial;color:var(--muted);background:var(--cream);border-radius:12px;padding:11px 12px;margin-top:14px}
@@ -34,7 +41,7 @@
 <header>
   <span class="tag">Gerador oficial</span>
   <h1>Histórias de Natal com o meu nome</h1>
-  <p>Digite o nome da criança, confira a capa e baixe o livrinho completo em PDF, pronto para imprimir. O arquivo é montado no seu aparelho — o nome não é enviado nem guardado em servidor.</p>
+  <p>Digite o nome da criança, confira a capa e baixe o livrinho completo em PDF, pronto para imprimir. <strong>Comprou o livrinho do irmão/da irmã também? São dois livrinhos separados, um para cada criança</strong> — escolha “2 livrinhos” abaixo e digite os dois nomes. O arquivo é montado no seu aparelho — os nomes não são enviados nem guardados em servidor.</p>
 </header>
 <main>
   <section class="panel">
@@ -48,19 +55,23 @@
       <button class="on" data-plan="essencial">Essencial<br>15 histórias</button>
       <button data-plan="completo">Completo<br>20 histórias + bônus</button>
     </div>
-    <label for="nome1">Nome da criança</label>
-    <input id="nome1" value="Laura" maxlength="24" autocomplete="off">
-    <div class="check">
-      <input type="checkbox" id="irmao">
-      <label for="irmao" style="margin:0;font-weight:400">Livrinho do irmão/da irmã — para quem comprou o adicional de R$ 7,90; gera um segundo PDF com outro nome</label>
+    <label>Quantos livrinhos você comprou?</label>
+    <div class="qty" role="group" aria-label="Quantidade de livrinhos comprados">
+      <button type="button" id="qty-1" class="on" aria-pressed="true">1 livrinho<small>uma criança</small></button>
+      <button type="button" id="qty-2" aria-pressed="false">2 livrinhos<small>com o adicional do irmão/da irmã (+R$ 7,90)</small></button>
     </div>
+    <label for="nome1" id="label-nome1">Nome da criança</label>
+    <input id="nome1" placeholder="Ex.: Laura" maxlength="24" autocomplete="off">
     <div id="box-irmao" class="hidden">
-      <label for="codigo-irmao">Código do irmão/da irmã (arquivo de entrega do bump)</label>
+      <div class="two-books"><strong>Você comprou 2 livrinhos:</strong> um para cada criança, cada um com o seu nome na capa e nas histórias. Digite abaixo o código do irmão/da irmã e o nome da segunda criança — no final, baixam <strong>dois PDFs separados</strong>.</div>
+      <label for="codigo-irmao">Código do irmão/da irmã (começa com IRM-)</label>
       <input id="codigo-irmao" placeholder="Ex.: IRM-XXXX-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase">
-      <label for="nome2">Nome do irmão / da irmã</label>
-      <input id="nome2" value="Pedro" maxlength="24" autocomplete="off">
+      <div class="note">Esse código está no <strong>PDF de instruções do livrinho do irmão</strong>, o arquivo que veio junto no e-mail de acesso da Flowyn. É diferente do código principal, que libera o plano.</div>
+      <label for="nome2">Nome da criança 2 (irmão/irmã)</label>
+      <input id="nome2" placeholder="Ex.: Pedro" maxlength="24" autocomplete="off">
     </div>
     <button class="cta" id="baixar">Baixar o livrinho em PDF</button>
+    <div class="downloads hidden" id="downloads"></div>
     <div class="note" id="status">Essencial: 15 histórias personalizadas com capa, dedicatória, atividades e página da família.</div>
   </section>
   <section class="preview">
@@ -311,34 +322,80 @@ async function downloadPDF(nome,plano){
     const s=document.createElement('canvas');s.width=992;s.height=1403;
     s.getContext('2d').drawImage(c,0,0,992,1403);
     doc.addImage(s.toDataURL('image/jpeg',0.78),'JPEG',0,0,210,297)});
-  doc.save('historias-de-natal-'+nome.toLowerCase().replace(/\s+/g,'-')+'-'+plano+'.pdf');
-  return pages.length;
+  const filename='historias-de-natal-'+nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'-'+plano+'.pdf';
+  const url=URL.createObjectURL(doc.output('blob'));
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  return {pages:pages.length,url,filename,nome};
+}
+// Prévia leve: monta só capa + 1 página de colorir (o PDF completo só é montado no download).
+async function buildPreview(nome,plano){
+  const total=HISTORIAS.filter(h=>plano==='completo'||h.plano==='essencial').length;
+  const pages=[];
+  {const [c,x]=cv();const capa=await loadImg('assets/capa.jpg');
+   const s=Math.max(W/capa.width,H/capa.height);x.drawImage(capa,(W-capa.width*s)/2,0,capa.width*s,capa.height*s);
+   let y=center(x,90,'Histórias de Natal',`bold 96px ${SERIF}`,'#fff');
+   y=center(x,y+6,'com o meu nome',`bold 64px ${SANS}`,GOLD);
+   y=center(x,y+26,nome,fitFont(x,nome,SERIF,150),GOLD);
+   center(x,y+18,total+' histórias da Bíblia para colorir',`bold 44px ${SANS}`,'#fff');
+   pages.push(c)}
+  {const h=HISTORIAS[0];const [c,x]=cv();x.fillStyle='#fff';x.fillRect(0,0,W,H);
+   const y=center(x,55,h.pagina_colorir_titulo.replaceAll('{nome}',nome),`bold 54px ${SANS}`,NAVY,1080,1.2);
+   const top=Math.max(y+26,185);
+   pasteFit(x,await loadImg('assets/historia-01.jpg'),90,top,1060,H-150-top);
+   center(x,H-165,'História '+h.numero+' · '+h.referencia,`38px ${SANS}`,GRAY);
+   pages.push(c)}
+  return pages;
 }
 async function preview(){
   const nome=clean($('nome1').value)||'Criança';
-  const pages=await buildPages(nome,plan);
+  const pages=await buildPreview(nome,plan);
   $('prev-capa').src=pages[0].toDataURL('image/jpeg',0.8);
-  $('prev-colorir').src=pages[5].toDataURL('image/jpeg',0.8);
+  $('prev-colorir').src=pages[1].toDataURL('image/jpeg',0.8);
+  if(!/^(Essencial:|Completo:)/.test($('status').textContent))return;
   $('status').textContent=(plan==='essencial'
-    ?'Essencial: 15 histórias personalizadas ('+pages.length+' páginas) com capa, dedicatória, atividades e página da família.'
-    :'Completo: 20 histórias + 50 desenhos extras, cartões, enfeites e certificado ('+pages.length+' páginas).')
-    +($('irmao').checked?' Com o bump, baixa também o livrinho do irmão/da irmã.':'');
+    ?'Essencial: 15 histórias personalizadas com capa, dedicatória, atividades e página da família.'
+    :'Completo: 20 histórias + 50 desenhos extras, cartões, enfeites e certificado.')
+    +(qty===2?' Você escolheu 2 livrinhos: um para cada criança, em dois PDFs separados.':'');
+}
+let qty=1;
+function setQty(n){
+  qty=n;
+  $('qty-1').classList.toggle('on',n===1);$('qty-1').setAttribute('aria-pressed',n===1);
+  $('qty-2').classList.toggle('on',n===2);$('qty-2').setAttribute('aria-pressed',n===2);
+  $('box-irmao').classList.toggle('hidden',n!==2);
+  $('label-nome1').textContent=n===2?'Nome da criança 1':'Nome da criança';
+  $('baixar').textContent=n===2?'Baixar os 2 livrinhos em PDF':'Baixar o livrinho em PDF';
+  preview();
 }
 document.querySelectorAll('.plans button').forEach(b=>b.disabled=true);
-$('irmao').onchange=()=>{$('box-irmao').classList.toggle('hidden',!$('irmao').checked);preview()};
+$('qty-1').onclick=()=>setQty(1);
+$('qty-2').onclick=()=>{setQty(2);if(!$('codigo-irmao').value)$('codigo-irmao').focus()};
 let t;$('nome1').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(preview,350)});
 $('baixar').onclick=async()=>{
   if(!unlockedPlan){$('status').textContent='Digite o código de acesso recebido após a compra para baixar o livrinho.';$('codigo').focus();return}
-  if($('irmao').checked&&!irmaoUnlocked){$('status').textContent='Para o livrinho do irmão/da irmã, digite o código do adicional que veio no arquivo de entrega.';$('codigo-irmao').focus();return}
+  const nome=clean($('nome1').value),n2=clean($('nome2').value);
+  if(!nome){$('status').textContent=qty===2?'Digite o nome da criança 1 para montar o primeiro livrinho.':'Digite o nome da criança para montar o livrinho.';$('nome1').focus();return}
+  if(qty===2&&!irmaoUnlocked){$('status').textContent='Falta o código do irmão/da irmã (começa com IRM-): ele está no PDF de instruções que veio junto no e-mail de acesso da Flowyn.';$('codigo-irmao').focus();return}
+  if(qty===2&&!n2){$('status').textContent='Digite o nome da criança 2 (irmão/irmã) para montar o segundo livrinho.';$('nome2').focus();return}
+  if(qty===2&&nome.toLowerCase()===n2.toLowerCase()){$('status').textContent='Os dois nomes estão iguais. Confira: cada livrinho é para uma criança, com o nome dela.';$('nome2').focus();return}
   plan=unlockedPlan;
-  const btn=$('baixar');btn.disabled=true;btn.textContent='Montando o PDF…';
+  const btn=$('baixar');btn.disabled=true;
+  const box=$('downloads');box.innerHTML='';box.classList.add('hidden');
   try{
-    const nome=clean($('nome1').value)||'Criança';
-    await downloadPDF(nome,plan);
-    if($('irmao').checked){const n2=clean($('nome2').value);if(n2)await downloadPDF(n2,plan)}
-    $('status').textContent='Pronto! O PDF baixou no seu aparelho. Boa leitura e boas cores!';
+    const nomes=qty===2?[nome,n2]:[nome];
+    for(let i=0;i<nomes.length;i++){
+      btn.textContent='Montando o livrinho '+(i+1)+' de '+nomes.length+' ('+nomes[i]+')…';
+      $('status').textContent='Montando o livrinho de '+nomes[i]+' no seu aparelho. Não feche esta página.';
+      const r=await downloadPDF(nomes[i],plan);
+      const a=document.createElement('a');a.href=r.url;a.download=r.filename;
+      a.textContent='Baixar de novo: livrinho de '+r.nome;
+      box.appendChild(a);box.classList.remove('hidden');
+    }
+    $('status').textContent=qty===2
+      ?'Pronto! Os 2 livrinhos foram montados, um para '+nome+' e outro para '+n2+'. Se algum download não começar sozinho, toque no botão dele aqui embaixo. Boa leitura e boas cores!'
+      :'Pronto! O livrinho de '+nome+' foi montado. Se o download não começar sozinho, toque no botão aqui embaixo. Boa leitura e boas cores!';
   }catch(e){$('status').textContent='Algo falhou ao montar o PDF. Confira a conexão e tente de novo.'}
-  btn.disabled=false;btn.textContent='Baixar o livrinho em PDF';
+  btn.disabled=false;btn.textContent=qty===2?'Baixar os 2 livrinhos em PDF':'Baixar o livrinho em PDF';
 };
 // Trava por código de acesso: no código-fonte ficam só os hashes SHA-256.
 // Limite conhecido: gerador client-side — a trava barra o uso comum sem compra,
@@ -346,24 +403,40 @@ $('baixar').onclick=async()=>{
 const CODE_HASHES={essencial:'23c5242ba4ca5d0bc983bea703730aac41517bbedb4e57cc27aee7e73cc6c984',completo:'5e2557ee2a51a87be6e8f352a4fc9f8816d6710179af6304b7f088f6e6453846',irmao:'423f29e90004684318e4039a6810a4f9306ad511a8bed2864451ec6faa0e70d2'};
 let unlockedPlan=null,irmaoUnlocked=false;
 async function sha256(txt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const normCode=s=>(s||'').replace(/\s+/g,'').toUpperCase();
+let lastPreviewPlan=null;
 async function checkCodes(){
-  const code=$('codigo').value.trim().toUpperCase();
-  const h=code?await sha256(code):'';
+  let code=normCode($('codigo').value);
+  let h=code?await sha256(code):'';
+  // Código do irmão colado no campo principal: move para o campo certo e abre os 2 livrinhos.
+  if(h===CODE_HASHES.irmao&&!normCode($('codigo-irmao').value)){
+    $('codigo-irmao').value=code;$('codigo').value='';code='';h='';
+    if(qty!==2)setQty(2);
+  }
   unlockedPlan=h===CODE_HASHES.essencial?'essencial':h===CODE_HASHES.completo?'completo':null;
-  const icode=$('codigo-irmao').value.trim().toUpperCase();
+  const icode=normCode($('codigo-irmao').value);
   irmaoUnlocked=!!icode&&(await sha256(icode))===CODE_HASHES.irmao;
+  if(irmaoUnlocked&&qty!==2)setQty(2);
   if(unlockedPlan){plan=unlockedPlan;document.querySelectorAll('.plans button').forEach(x=>x.classList.toggle('on',x.dataset.plan===plan))}
   document.querySelectorAll('.plans button').forEach(x=>x.disabled=true);
   $('lock-note').textContent=unlockedPlan
     ?'Código aceito: plano '+(unlockedPlan==='essencial'?'Essencial (15 histórias)':'Completo (20 histórias + bônus)')+' liberado para download.'
+      +(qty===2?(irmaoUnlocked?' Código do irmão/da irmã aceito: os 2 livrinhos estão liberados.':' Agora digite o código do irmão/da irmã (IRM-) para liberar o segundo livrinho.'):' Comprou também o livrinho do irmão/da irmã? Escolha “2 livrinhos” abaixo.')
     :'Digite o código recebido após a compra para liberar o download do seu plano.';
-  preview();
+  if(plan!==lastPreviewPlan){lastPreviewPlan=plan;preview()}
 }
 $('codigo').addEventListener('input',checkCodes);
 $('codigo-irmao').addEventListener('input',checkCodes);
-// Código pode vir no link de entrega: /gerador/#c=CODIGO
+// Códigos podem vir no link de entrega: /gerador/#c=CODIGO (plano) e #i=CODIGO (irmão)
 const frag=new URLSearchParams(location.hash.slice(1));
-if(frag.get('c'))$('codigo').value=frag.get('c').toUpperCase();
+if(frag.get('c'))$('codigo').value=normCode(frag.get('c'));
+const fragIrmao=frag.get('i')||frag.get('irmao');
+if(fragIrmao){$('codigo-irmao').value=normCode(fragIrmao);qty=2;
+  $('qty-1').classList.remove('on');$('qty-1').setAttribute('aria-pressed','false');
+  $('qty-2').classList.add('on');$('qty-2').setAttribute('aria-pressed','true');
+  $('box-irmao').classList.remove('hidden');
+  $('label-nome1').textContent='Nome da criança 1';
+  $('baixar').textContent='Baixar os 2 livrinhos em PDF';}
 checkCodes();
 </script>
 </body>
