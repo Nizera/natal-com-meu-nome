@@ -753,6 +753,13 @@ h1 .destaque{color:var(--dourado)}
   var chaves=["utm_source","utm_medium","utm_campaign","utm_content","utm_term","fbclid","gclid","ttclid"];
   var atuais=new URLSearchParams(window.location.search), repassar=new URLSearchParams();
   chaves.forEach(function(k){ if(atuais.has(k)) repassar.set(k,atuais.get(k)); });
+  // A Flowyn só atribui a venda se utm_campaign for o ID ou o nome exato da
+  // campanha; o anúncio usa o apelido "historias-natal". Traduz no repasse,
+  // preservando o apelido em src para auditoria.
+  if(repassar.get("utm_campaign")==="historias-natal"){
+    repassar.set("src","historias-natal");
+    repassar.set("utm_campaign","120251243201300499");
+  }
   if(![...repassar.keys()].length) return;
   document.querySelectorAll('a[href*="flowyn.com.br/checkout/"]').forEach(function(a){
     var u=new URL(a.href);
